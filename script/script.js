@@ -1,65 +1,166 @@
 // ================================
 // 1. Sélection des éléments DOM
 // ================================
-const input = document.querySelector('.inputChampion');
+const inputNom = document.querySelector('.inputNom');
 const btnAjouter = document.querySelector('.btnAjouter');
-const message = document.querySelector('.message');
-const listeFavoris = document.querySelector('.listeFavoris');
+const messageAjout = document.querySelector('#messageAjout');
+const compteur = document.querySelector('.compteur');
+const listeParticipants = document.querySelector('.listeParticipants');
+
+const inputRecherche = document.querySelector('.inputRecherche');
+const btnRechercher = document.querySelector('.btnRechercher');
+const resultatRecherche = document.querySelector('.resultatRecherche');
+
+const recap = document.querySelector('.recap');
 
 // ================================
 // 2. Variables globales / état
 // ================================
-const favoris = ["Darius", "Ahri", "Thresh"];
+const participants = [];
 
 // ================================
 // 3. Fonctions
 // ================================
-function afficherChampions() {
-    listeFavoris.innerHTML = "";
+function afficherParticipants() {
     
-    for (let i = 0; i < favoris.length; i++) {
+    // Vide la liste
+    listeParticipants.innerHTML = "";
+    
+    // Cas tableau vide
+    if (participants.length === 0) {
         const li = document.createElement('li');
+        li.classList.add('liste-vide');
+        li.textContent = "Aucun participant pour le moment.";
+        listeParticipants.appendChild(li);
         
-        const span = document.createElement('span');
-        span.textContent = favoris[i];
-        
-        const numero = document.createElement('span');
-        numero.classList.add('numero');
-        numero.textContent = "#" + (i + 1);
-        
-        li.appendChild(span);
-        li.appendChild(numero);
-        
-        listeFavoris.appendChild(li);
-    }
-    
-    message.classList.remove('erreur');
-    message.textContent = favoris.length + " champion(s) en favoris";
-}
-
-function ajouterChampion() {
-    const valeur = input.value.trim();
-    
-    if (valeur === "") {
-        message.classList.add('erreur');
-        message.textContent = "Écris un nom de champion !";
+        recap.textContent = "Aucun participant pour le moment.";
+        recap.classList.remove('rempli');
+        compteur.textContent = "0";
         return;
     }
     
-    favoris.push(valeur);
-    input.value = "";
-    afficherChampions();
+    // Boucle sur le tableau
+    for (let i = 0; i < participants.length; i++) {
+        
+        const li = document.createElement('li');
+        
+        const spanNom = document.createElement('span');
+        spanNom.classList.add('nom');
+        spanNom.textContent = participants[i];
+        
+        const btnSupprimer = document.createElement('button');
+        btnSupprimer.classList.add('btnSupprimer');
+        btnSupprimer.textContent = "Supprimer";
+        btnSupprimer.dataset.nom = participants[i];
+        
+        li.appendChild(spanNom);
+        li.appendChild(btnSupprimer);
+        listeParticipants.appendChild(li);
+    }
+    
+    // Met à jour le compteur
+    compteur.textContent = participants.length;
+    
+    // Construit le récapitulatif
+    let texteRecap = "";
+    for (let i = 0; i < participants.length; i++) {
+        texteRecap = texteRecap + participants[i];
+        if (i < participants.length - 1) {
+            texteRecap = texteRecap + ", ";
+        }
+    }
+    recap.textContent = texteRecap;
+    recap.classList.add('rempli');
+}
+
+function ajouterParticipant() {
+    const valeur = inputNom.value.trim();
+    
+    if (valeur === "") {
+        messageAjout.classList.add('erreur');
+        messageAjout.classList.remove('succes');
+        messageAjout.textContent = "Écris un nom d'abord !";
+        return;
+    }
+    
+    // Vérifie les doublons
+    if (participants.indexOf(valeur) !== -1) {
+        messageAjout.classList.add('erreur');
+        messageAjout.classList.remove('succes');
+        messageAjout.textContent = valeur + " est déjà dans la liste !";
+        return;
+    }
+    
+    participants.push(valeur);
+    inputNom.value = "";
+    
+    messageAjout.classList.remove('erreur');
+    messageAjout.classList.add('succes');
+    messageAjout.textContent = valeur + " ajouté(e) !";
+    
+    afficherParticipants();
+}
+
+function supprimerParticipant(nom) {
+    const index = participants.indexOf(nom);
+    
+    // indexOf retourne la position dans le tableau
+    // splice(index, 1) supprime 1 élément à cette position
+    if (index !== -1) {
+        participants.splice(index, 1);
+    }
+    
+    afficherParticipants();
+}
+
+
+function rechercherParticipant() {
+    const valeur = inputRecherche.value.trim();
+    
+    if (valeur === "") {
+        resultatRecherche.classList.remove('erreur', 'succes');
+        resultatRecherche.textContent = "";
+        return;
+    }
+    
+    if (participants.indexOf(valeur) !== -1) {
+        resultatRecherche.classList.add('succes');
+        resultatRecherche.classList.remove('erreur');
+        resultatRecherche.textContent = "✅ " + valeur + " est présent(e) !";
+    } else {
+        resultatRecherche.classList.add('erreur');
+        resultatRecherche.classList.remove('succes');
+        resultatRecherche.textContent = "❌ " + valeur + " est absent(e).";
+    }
 }
 
 // ================================
 // 4. Événements
 // ================================
-afficherChampions();
+afficherParticipants();
 
-btnAjouter.addEventListener('click', ajouterChampion);
+btnAjouter.addEventListener('click', ajouterParticipant);
 
-input.addEventListener('keydown', function(e) {
+inputNom.addEventListener('keydown', function(e) {
     if (e.key === "Enter") {
-        ajouterChampion();
+        ajouterParticipant();
+    }
+});
+
+
+// Délégation d'événement sur la liste pour les boutons Supprimer
+listeParticipants.addEventListener('click', function(e) {
+    if (e.target.matches('.btnSupprimer')) {
+        const nom = e.target.dataset.nom;
+        supprimerParticipant(nom);
+    }
+});
+
+
+btnRechercher.addEventListener('click', rechercherParticipant);
+
+inputRecherche.addEventListener('keydown', function(e) {
+    if (e.key === "Enter") {
+        rechercherParticipant();
     }
 });

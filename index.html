@@ -4,26 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="champions.css">
-    <script defer src="champions.js"></script>
-    <title>Mes Champions Favoris</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style/style.css">
+    <script defer src="script/script.js"></script>
+    <title>Gestionnaire de participants</title>
 </head>
 <body>
     <div class="container">
+        
         <header>
-            <div class="logo-ring"></div>
-            <h1>⭐ Mes champions favoris</h1>
+            <h1>👥 Gestionnaire de participants</h1>
         </header>
         
-        <div class="add-zone">
-            <input type="text" class="inputChampion" placeholder="Ex: Yasuo, Lux...">
-            <button class="btnAjouter">Ajouter</button>
-        </div>
+        <section class="card">
+            <h2 class="section-title">Ajouter</h2>
+            <div class="add-zone">
+                <input type="text" class="inputNom" placeholder="Nom du participant">
+                <button class="btnAjouter">Ajouter</button>
+            </div>
+            <p id="messageAjout" class="message"></p>
+        </section>
         
-        <p class="message"></p>
+        <section class="card">
+            <h2 class="section-title">Liste <span class="badge"><span class="compteur">0</span> participants</span></h2>
+            <ul class="listeParticipants"></ul>
+        </section>
         
-        <ul class="listeFavoris"></ul>
+        <section class="card">
+            <h2 class="section-title">Rechercher</h2>
+            <div class="add-zone">
+                <input type="text" class="inputRecherche" placeholder="Rechercher un nom...">
+                <button class="btnRechercher">Chercher</button>
+            </div>
+            <p class="resultatRecherche message"></p>
+        </section>
+        
+        <section class="card recap-card">
+            <h2 class="section-title">Récapitulatif</h2>
+            <p class="recap">Aucun participant pour le moment.</p>
+        </section>
+        
     </div>
 </body>
 </html>
